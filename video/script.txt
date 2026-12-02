@@ -1,0 +1,13 @@
+Your agent remembers. But does it remember what's still true?
+
+Here's the problem. Flat logs resurface every claimed fact at equal weight. So an agent re-trusts a decision that was already overturned — and two claims that can't both be true sit side by side, with no signal.
+
+That's what CrossCheck fixes. It stores memory the way knowledge actually is: as a graph.
+
+Each memory — a decision, a fact, a failed attempt — is a node. And the edges are the relationships that matter. One claim SUPPORTS another. A newer decision SUPERSEDES an older one. When two answers can't both be true, one CONTRADICTS the other.
+
+Now recall is a traversal, not a scan. Ask CrossCheck for context, and it surfaces what you can trust — and everything else is flagged. A superseded memory is marked STALE. Two active claims that disagree are called out as a CONFLICT. The conflict isn't buried in a log; it's a first-class object you can query and count.
+
+And it's all in one single file. No server. No signup. No API key. Clone it, run it, and inspect the graph yourself.
+
+CrossCheck. When the context changes, your agent knows.

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    @font-face { font-family: "Space Grotesk"; src: url("assets/fonts/sg.woff2") format("woff2"); font-weight: 700; }
+    @font-face { font-family: "Space Grotesk"; src: url("assets/fonts/sg.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/jb.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "Outfit"; src: url("assets/fonts/of.woff2") format("woff2"); font-weight: 900; }
+    :root {
+      --bg: #0a0e17;
+      --fg: #e8eef9;
+      --muted: #8b96ab;
+      --teal: #2dd4bf;
+      --ember: #fb7185;
+      --amber: #fbbf24;
+      --indigo: #7c9bff;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; background: var(--bg); overflow: hidden; }
+    body { font-family: "Space Grotesk", sans-serif; color: var(--fg); }
+
+    #stage {
+      position: relative;
+      width: 1920px; height: 1080px;
+      background: var(--bg);
+      overflow: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scene {
+      position: absolute; inset: 0;
+      width: 1920px; height: 1080px;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      padding: 110px 140px;
+      will-change: transform;
+    }
+    .inner { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 34px; }
+
+    .glow {
+      position: absolute; left: 50%; top: 50%;
+      width: 900px; height: 900px;
+      background: radial-gradient(circle, rgba(45,212,191,0.10) 0%, rgba(45,212,191,0) 62%);
+      border-radius: 50%;
+    }
+    .glow.ember {
+      background: radial-gradient(circle, rgba(251,113,133,0.10) 0%, rgba(251,113,133,0) 62%);
+    }
+
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 22px; letter-spacing: 0.32em; text-transform: uppercase;
+      color: var(--teal);
+    }
+    .title { font-size: 92px; font-weight: 700; line-height: 1.04; letter-spacing: -0.01em; }
+    .title .accent { color: var(--teal); }
+    .title .accent-ember { color: var(--ember); }
+    .body { font-size: 40px; line-height: 1.46; color: var(--muted); max-width: 1500px; font-weight: 400; }
+    .body strong { color: var(--fg); font-weight: 600; }
+
+    .node {
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 24px;
+      border: 3px solid var(--teal);
+      background: rgba(13,20,34,0.92);
+      box-shadow: 0 0 60px rgba(45,212,191,0.18);
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+      padding: 26px; gap: 10px;
+    }
+    .node .n-label { font-family: "JetBrains Mono", monospace; font-size: 18px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .node .n-text { font-size: 26px; line-height: 1.2; font-weight: 600; color: var(--fg); }
+
+    .edge {
+      position: absolute; height: 4px; background: var(--teal);
+      transform-origin: left center; border-radius: 2px;
+      transform: scaleX(0);
+    }
+    .edge.ember { background: var(--ember); box-shadow: 0 0 14px rgba(251,113,133,0.5); }
+    .edge.indigo { background: var(--indigo); }
+    .edge-label { position: absolute; font-family: "JetBrains Mono", monospace; font-size: 20px; letter-spacing: 0.1em; color: var(--muted); }
+
+    .terminal {
+      width: 1480px; font-family: "JetBrains Mono", monospace; font-size: 30px; line-height: 1.75;
+      background: #0d152a; border: 1px solid #1c2a4a; border-radius: 18px; padding: 40px 48px;
+    }
+    .terminal .t-line { color: var(--fg); }
+    .terminal .t-kw { color: var(--teal); }
+    .terminal .t-ok { color: #4ade80; }
+    .terminal .t-tag { color: #ff5c7a; }
+    .terminal .t-dim { color: var(--muted); }
+
+    #captions {
+      position: absolute; left: 0; right: 0; bottom: 40px; height: 120px;
+      display: flex; align-items: flex-end; justify-content: center;
+      z-index: 5; pointer-events: none;
+    }
+    #captions .cap {
+      position: absolute; left: 0; right: 0; bottom: 0; margin: auto; width: max-content; max-width: 1500px;
+      font-family: "Outfit", sans-serif; font-weight: 900; font-size: 44px; text-transform: uppercase;
+      color: #ffffff; letter-spacing: 0.01em; line-height: 1.12;
+      text-shadow: 0 2px 24px rgba(0,0,0,0.85);
+      opacity: 0; visibility: hidden;
+    }
+    #captions .cap .kw-teal { color: var(--teal); }
+    #captions .cap .kw-ember { color: var(--ember); }
+    #captions .cap .kw-amber { color: var(--amber); }
+
+    .wordmark { font-size: 96px; font-weight: 700; letter-spacing: -0.01em; }
+    .tagline { font-size: 34px; color: var(--muted); font-family: "Space Grotesk"; max-width: 1400px; line-height: 1.5; }
+    .kb { font-family: "JetBrains Mono", monospace; font-size: 26px; color: var(--teal); }
+  </style>
+</head>
+<body>
+  <div id="stage"
+       data-composition-id="root"
+       data-start="0"
+       data-duration="92"
+       data-width="1920"
+       data-height="1080">
+
+    <!-- ===================== SCENE 1 : hook (0-9) ===================== -->
+    <div id="scene1" class="scene">
+      <div class="glow"></div>
+      <div class="inner">
+        <div class="eyebrow">CrossCheck · Relate by Neo4j</div>
+        <div class="title">Your agent remembers.<br><span class="accent">Does it remember what's still true?</span></div>
+        <div class="body">Persistent memory for agents that flags <strong>stale</strong> and <strong>contradictory</strong> context.</div>
+      </div>
+    </div>
+
+    <!-- ===================== SCENE 2 : the flat-log problem (9-24) ===================== -->
+    <div id="scene2" class="scene">
+      <div class="glow ember"></div>
+      <div class="inner">
+        <div class="eyebrow">The problem</div>
+        <div class="title">Flat logs resurface <span class="accent-ember">every fact at equal weight.</span></div>
+        <div class="body">A decision that was already overturned keeps being re-trusted.<br>Two claims that can't both be true sit side by side, <strong>silently.</strong></div>
+      </div>
+    </div>
+
+    <!-- ===================== SCENE 3 : memory as a graph (24-40) ===================== -->
+    <div id="scene3" class="scene">
+      <div class="glow"></div>
+      <div class="inner" style="gap:8px">
+        <div class="eyebrow">The fix</div>
+        <div class="title" style="font-size:64px">CrossCheck stores memory <span class="accent">as a graph.</span></div>
+        <div style="position:relative;height:520px;width:100%">
+          <div id="n-d1" class="node" style="left:0;top:120px">
+            <span class="n-label">Decision · old</span>
+            <span class="n-text">Keys must be globally unique</span>
+          </div>
+          <div id="n-f1" class="node" style="left:0;top:330px">
+            <span class="n-label">Fact</span>
+            <span class="n-text">Schema v2 allows repeated keys</span>
+          </div>
+          <div id="n-d2" class="node" style="right:0;top:120px">
+            <span class="n-label">Decision · new</span>
+            <span class="n-text">Uniqueness is per-partition</span>
+          </div>
+          <div id="n-a1" class="node" style="right:0;top:330px">
+            <span class="n-label">Attempt</span>
+            <span class="n-text">Pushed global dedup · rejected</span>
+          </div>
+          <div id="edge-f1" class="edge ember" style="left:330px;top:285px;width:160px"></div>
+          <div id="edge-f1l" class="edge-label" style="left:360px;top:245px">CONTRADICTS</div>
+          <div id="edge-d2" class="edge" style="left:1195px;top:285px;width:160px"></div>
+          <div id="edge-d2l" class="edge-label" style="left:1220px;top:245px">SUPERSEDES</div>
+          <div id="edge-support" class="edge indigo" style="left:730px;top:120px;width:400px"></div>
+          <div id="edge-supportl" class="edge-label" style="left:860px;top:90px">SUPPORTS</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== SCENE 4 : recall = traversal (40-56) ===================== -->
+    <div id="scene4" class="scene">
+      <div class="glow"></div>
+      <div class="inner">
+        <div class="eyebrow">Recall</div>
+        <div class="title">Now recall is a <span class="accent">traversal, not a scan.</span></div>
+        <div class="body">Ask for context and you get what you can trust — ranked — plus the edges that connect it.<br>
+          A superseded memory is marked <strong>STALE</strong>. Two live claims that disagree are a <strong>CONFLICT</strong>.
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== SCENE 5 : the audit output (56-74) ===================== -->
+    <div id="scene5" class="scene">
+      <div class="glow ember"></div>
+      <div class="inner" style="gap:30px">
+        <div class="eyebrow">The signature outcome</div>
+        <div class="title" style="font-size:64px">The conflict is a <span class="accent-ember">first-class object.</span></div>
+        <div class="terminal">
+          <div class="t-line"><span class="t-kw">$</span> crosscheck audit --db store/crosscheck.rl</div>
+          <div class="t-line"><span class="t-tag">CONFLICT</span>  "v2 migration still pending in EU region" <span class="t-dim">&lt;-&gt;</span> "v2 migration is fully rolled out"</div>
+          <div class="t-line t-dim">          (oncall-handbook vs deploy-dashboard) — both active, answers disagree</div>
+          <div class="t-line"><span class="t-tag" style="color:#fbbf24">STALE</span>     "Keys must be globally unique" <span class="t-dim">(superseded)</span></div>
+          <div class="t-line t-dim">          superseded by "Uniqueness is per-partition" — naive recall re-trusts it</div>
+          <div class="t-line"><span class="t-ok">no conflicts or stale memories detected</span> — only when there aren't any</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== SCENE 6 : single file / portability (74-86) ===================== -->
+    <div id="scene6" class="scene">
+      <div class="glow"></div>
+      <div class="inner">
+        <div class="eyebrow">No server · No signup · No API key</div>
+        <div class="title">Everything lives in <span class="accent">one single file.</span></div>
+        <div class="body">Relate is an embedded graph database — it runs <strong>inside your process</strong>.<br>
+          Clone it, run it, and inspect the graph yourself. Store and code committed to the repo.</div>
+        <div class="kb">github.com/itxLikhith/crosscheck-relate · topic: relate</div>
+      </div>
+    </div>
+
+    <!-- ===================== SCENE 7 : outro (86-92) ===================== -->
+    <div id="scene7" class="scene">
+      <div class="glow"></div>
+      <div class="inner" style="align-items:flex-start">
+        <div class="wordmark">Cross<span style="color:var(--teal)">Check</span></div>
+        <div class="tagline">When the context changes, your agent knows.</div>
+      </div>
+    </div>
+
+    <!-- ===================== CAPTIONS ===================== -->
+    <div id="captions">
+      <div class="cap" data-c0="0">YOUR AGENT REMEMBERS.</div>
+      <div class="cap" data-c0="2.6">BUT DOES IT REMEMBER <span class="kw-teal">WHAT'S STILL TRUE?</span></div>
+      <div class="cap" data-c0="8.2">FLAT LOGS RESURFACE EVERY FACT AT <span class="kw-ember">EQUAL WEIGHT.</span></div>
+      <div class="cap" data-c0="11.5">A DECISION ALREADY OVERTURNED IS <span class="kw-ember">RE-TRUSTED.</span></div>
+      <div class="cap" data-c0="15.0">TWO CLAIMS THAT CAN'T BOTH BE TRUE SIT SIDE BY SIDE, <span class="kw-ember">SILENTLY.</span></div>
+      <div class="cap" data-c0="21.0">CROSSCHECK STORES MEMORY <span class="kw-teal">AS A GRAPH.</span></div>
+      <div class="cap" data-c0="27.0">ONE CLAIM <span class="kw-teal">SUPPORTS</span> ANOTHER.</div>
+      <div class="cap" data-c0="31.0">A NEWER DECISION <span class="kw-amber">SUPERSEDES</span> AN OLDER ONE.</div>
+      <div class="cap" data-c0="34.5">WHEN TWO ANSWERS CAN'T BOTH BE TRUE, ONE <span class="kw-ember">CONTRADICTS</span> THE OTHER.</div>
+      <div class="cap" data-c0="40.0">RECALL IS A <span class="kw-teal">TRAVERSAL</span>, NOT A SCAN.</div>
+      <div class="cap" data-c0="44.0">GET WHAT YOU CAN TRUST, PLUS THE EDGES THAT CONNECT IT.</div>
+      <div class="cap" data-c0="47.0"><span class="kw-amber">STALE</span> MEMORIES ARE MARKED. <span class="kw-ember">CONFLICTS</span> ARE FIRST-CLASS.</div>
+      <div class="cap" data-c0="51.5">THE CONFLICT IS A <span class="kw-ember">FIRST-CLASS OBJECT.</span></div>
+      <div class="cap" data-c0="57.0">EVERYTHING LIVES IN <span class="kw-teal">ONE SINGLE FILE.</span></div>
+      <div class="cap" data-c0="64.0">NO SERVER. NO SIGNUP. <span class="kw-teal">NO API KEY.</span></div>
+      <div class="cap" data-c0="75.0">CLONE IT, RUN IT, AND <span class="kw-teal">INSPECT THE GRAPH YOURSELF.</span></div>
+      <div class="cap" data-c0="80.0">WHEN THE CONTEXT CHANGES, YOUR AGENT KNOWS.</div>
+    </div>
+
+    <!-- narration -->
+    <audio id="narration" src="narration.wav" data-start="0" data-duration="89.8" data-track-index="0" data-volume="1"></audio>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      /* ---------- SCENE 1 (0-9) ---------- */
+      tl.from("#scene1 .eyebrow",  { opacity: 0, y: 24, duration: 0.6, ease: "power2.out" }, 0.2);
+      tl.from("#scene1 .title",    { opacity: 0, y: 60, duration: 0.8, ease: "power3.out" }, 0.5);
+      tl.from("#scene1 .body",     { opacity: 0, y: 30, duration: 0.7, ease: "power2.out" }, 1.4);
+
+      /* transition 1->2 : push slide (8.6) */
+      gsap.set("#scene2", { x: "100%" });
+      tl.to("#scene2", { x: "0%", duration: 0.6, ease: "power3.inOut" }, 8.6);
+      tl.set("#scene1", { visibility: "hidden" }, 9.3);
+
+      /* ---------- SCENE 2 (9-24) ---------- */
+      tl.from("#scene2 .eyebrow", { opacity: 0, y: 20, duration: 0.5, ease: "power2.out" }, 9.4);
+      tl.from("#scene2 .title",   { opacity: 0, y: 50, duration: 0.8, ease: "power3.out" }, 9.8);
+      tl.from("#scene2 .body",    { opacity: 0, y: 30, duration: 0.7, ease: "power2.out" }, 12.2);
+      tl.fromTo(".glow.ember", { scale: 1 }, { scale: 1.06, repeat: 1, yoyo: true, duration: 1.6, ease: "sine.inOut" }, 15.0);
+      /* transition 2->3 (23.3) */
+      gsap.set("#scene3", { x: "100%" });
+      tl.to("#scene3", { x: "0%", duration: 0.6, ease: "power3.inOut" }, 23.3);
+      tl.set("#scene2", { visibility: "hidden" }, 24.0);
+
+      /* ---------- SCENE 3 : graph (24-40) ---------- */
+      tl.from("#scene3 .eyebrow", { opacity: 0, y: 20, duration: 0.5, ease: "power2.out" }, 24.2);
+      tl.from("#scene3 .title",   { opacity: 0, y: 40, duration: 0.7, ease: "power3.out" }, 24.6);
+      tl.from("#n-d1", { opacity: 0, scale: 0.7, duration: 0.5, ease: "back.out(1.6)" }, 25.6);
+      tl.from("#n-a1", { opacity: 0, scale: 0.7, duration: 0.5, ease: "back.out(1.6)" }, 26.0);
+      tl.from("#n-f1", { opacity: 0, scale: 0.7, duration: 0.5, ease: "back.out(1.6)" }, 26.4);
+      tl.from("#n-d2", { opacity: 0, scale: 0.7, duration: 0.5, ease: "back.out(1.6)" }, 26.8);
+      tl.to("#edge-support", { scaleX: 1, duration: 0.5, ease: "power2.out" }, 28.0);
+      tl.from("#edge-supportl", { opacity: 0, duration: 0.3, ease: "power2.out" }, 28.5);
+      tl.to("#edge-f1", { scaleX: 1, duration: 0.5, ease: "power2.out" }, 31.5);
+      tl.from("#edge-f1l", { opacity: 0, duration: 0.3, ease: "power2.out" }, 32.0);
+      tl.to("#edge-d2", { scaleX: 1, duration: 0.5, ease: "power2.out" }, 34.3);
+      tl.from("#edge-d2l", { opacity: 0, duration: 0.3, ease: "power2.out" }, 34.8);
+      tl.fromTo("#n-d1", { borderColor: "#2dd4bf" }, { borderColor: "#fbbf24", duration: 0.4, ease: "power2.out" }, 37.0);
+
+      /* transition 3->4 (39.6) */
+      gsap.set("#scene4", { x: "100%" });
+      tl.to("#scene4", { x: "0%", duration: 0.6, ease: "power3.inOut" }, 39.6);
+      tl.set("#scene3", { visibility: "hidden" }, 40.3);
+
+      /* ---------- SCENE 4 : recall (40-56) ---------- */
+      tl.from("#scene4 .eyebrow", { opacity: 0, y: 20, duration: 0.5, ease: "power2.out" }, 40.2);
+      tl.from("#scene4 .title",   { opacity: 0, y: 50, duration: 0.8, ease: "power3.out" }, 40.6);
+      tl.from("#scene4 .body",    { opacity: 0, y: 30, duration: 0.7, ease: "power2.out" }, 42.6);
+
+      /* transition 4->5 (55.0) */
+      gsap.set("#scene5", { x: "100%" });
+      tl.to("#scene5", { x: "0%", duration: 0.6, ease: "power3.inOut" }, 55.0);
+      tl.set("#scene4", { visibility: "hidden" }, 55.7);
+
+      /* ---------- SCENE 5 : terminal audit (56-74) ---------- */
+      tl.from("#scene5 .eyebrow", { opacity: 0, y: 20, duration: 0.5, ease: "power2.out" }, 55.6);
+      tl.from("#scene5 .title",   { opacity: 0, y: 40, duration: 0.7, ease: "power3.out" }, 56.0);
+      tl.from("#scene5 .terminal",{ opacity: 0, y: 40, duration: 0.7, ease: "power2.out" }, 57.5);
+      tl.from("#scene5 .terminal .t-line", { opacity: 0, y: 12, stagger: 0.4, duration: 0.4, ease: "power2.out" }, 58.5);
+      tl.fromTo(".glow.ember", { scale: 1 }, { scale: 1.05, repeat: 1, yoyo: true, duration: 1.4, ease: "sine.inOut", immediateRender: false }, 63.0);
+
+      /* transition 5->6 (73.0) */
+      gsap.set("#scene6", { x: "100%" });
+      tl.to("#scene6", { x: "0%", duration: 0.6, ease: "power3.inOut" }, 73.0);
+      tl.set("#scene5", { visibility: "hidden" }, 73.7);
+
+      /* ---------- SCENE 6 : single file (74-86) ---------- */
+      tl.from("#scene6 .eyebrow", { opacity: 0, y: 20, duration: 0.5, ease: "power2.out" }, 73.6);
+      tl.from("#scene6 .title",   { opacity: 0, y: 50, duration: 0.8, ease: "power3.out" }, 74.0);
+      tl.from("#scene6 .body",    { opacity: 0, y: 30, duration: 0.7, ease: "power2.out" }, 76.2);
+      tl.from("#scene6 .kb",      { opacity: 0, y: 20, duration: 0.6, ease: "power2.out" }, 80.0);
+
+      /* transition 6->7 (85.0) */
+      gsap.set("#scene7", { x: "100%" });
+      tl.to("#scene7", { x: "0%", duration: 0.6, ease: "power3.inOut" }, 85.0);
+      tl.set("#scene6", { visibility: "hidden" }, 85.7);
+
+      /* ---------- SCENE 7 : outro, final fade (86-92) ---------- */
+      tl.from("#scene7 .wordmark", { opacity: 0, y: 40, duration: 0.8, ease: "power3.out" }, 85.6);
+      tl.from("#scene7 .tagline",  { opacity: 0, y: 24, duration: 0.7, ease: "power2.out" }, 87.0);
+      tl.to("#scene7",            { opacity: 0, duration: 0.8, ease: "power2.in" }, 90.6);
+
+      /* ---------- CAPTIONS ---------- */
+      const capDefs = [
+        [0, 2.4], [2.6, 2.5], [8.2, 3.0], [11.5, 2.8], [15.0, 3.4],
+        [21.0, 3.2], [27.0, 2.6], [31.0, 2.8], [34.5, 3.6], [40.0, 3.2],
+        [44.0, 3.2], [47.0, 3.6], [51.5, 3.4], [57.0, 3.6], [64.0, 3.6],
+        [75.0, 3.6], [80.0, 4.0],
+      ];
+      document.querySelectorAll("#captions .cap").forEach((c, i) => {
+        const [start, dur] = capDefs[i] || [0, 2.4];
+        const end = start + dur;
+        tl.set(c, { opacity: 0, visibility: "hidden" }, 0);
+        tl.fromTo(c, { opacity: 0, visibility: "hidden" },
+                     { opacity: 1, visibility: "visible", duration: 0.18, ease: "power2.out" },
+                     start);
+        tl.to(c, { opacity: 0, visibility: "hidden", duration: 0.12, ease: "power2.in" }, end - 0.12);
+        tl.set(c, { visibility: "hidden" }, end);
+      });
+
+      window.__timelines["root"] = tl;
+    </script>
+  </div>
+</body>
+</html>

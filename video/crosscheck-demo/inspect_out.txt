@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "duration": 92,
+  "samples": [
+    5.111,
+    15.333,
+    25.556,
+    35.778,
+    46,
+    56.222,
+    66.444,
+    76.667,
+    86.889
+  ],
+  "tolerance": 2,
+  "strict": false,
+  "collapseStatic": true,
+  "ok": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "infoCount": 0,
+  "issueCount": 0,
+  "totalIssueCount": 0,
+  "truncated": false,
+  "issues": [],
+  "_meta": {
+    "version": "0.10.7",
+    "latestVersion": "0.10.7",
+    "updateAvailable": false,
+    "checkedAt": "2026-12-02T02:48:47.054Z",
+    "skillsOutdated": 6,
+    "skillsMissing": 0,
+    "deprecated": true
+  }
+}
