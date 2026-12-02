@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+relate_venv/
+venv/
+
+# Relate store (checked in deliberately: see README "Where the data lives")
+# store/crosscheck.rl  <- intentionally tracked as the persistent demo data
